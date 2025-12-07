@@ -1,0 +1,68 @@
+progam 8
+
+#include "dsk6713_aic23.h"
+#include "dsk6713.h"
+#include <math.h>
+
+#define PI 3.142
+#define FS 16000
+#define FREQ 500
+
+DSK6713_AIC23_Config config = DSK6713_AIC23_DEFAULTCONFIG;
+
+int hcodec;
+float n = 0.0;
+float step = 2 * PI * FREQ / FS;
+float sample;
+
+void main()
+
+{
+    DSK6713_init();
+    hcodec = DSK6713_AIC23_openCodec(0, &config);
+    DSK6713_AIC23_setFreq(hcodec, DSK6713_AIC23_FREQ_16KHZ);
+
+    while(1)
+    {
+    	sample = 18000 * sin(n);
+    	n += step;
+    	if(n > 2 * PI)
+        n -= 2 * PI;
+    	while(!DSK6713_AIC23_write(hcodec, sample));
+      while(!DSK6713_AIC23_write(hcodec, sample));
+    }
+}
+
+program 9
+
+#include <stdio.h>
+#include <math.h>
+
+#define L 4
+#define N 8                       
+#define PI 3.142
+
+float x[N] = {1, 1, 1, 1};
+int k, n;
+float Xreal[N];
+float Ximag[N];
+float angle;
+
+void main()
+{
+    printf("N-point DFT output is\n");
+    for (n = L; n < N; n++)
+    x[n] = 0.0;    
+    for (k = 0; k < N; k++)
+    {
+        Xreal[k] = 0;
+        Ximag[k] = 0;
+        for (n = 0; n < N; n++)
+        {
+            angle = -2 * PI * k * n / N;
+            Xreal[k] += x[n] * cos(angle);
+            Ximag[k] += x[n] * sin(angle);
+        }
+        printf("X[%d] = %.2f + j(%.2f)\n", k, Xreal[k], Ximag[k]);
+    }      
+}
